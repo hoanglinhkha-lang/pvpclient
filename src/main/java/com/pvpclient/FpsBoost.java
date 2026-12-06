@@ -4,7 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.GraphicsMode;
-import net.minecraft.client.option.ParticlesMode;
+import net.minecraft.client.option.SimpleOption;
 
 /** Applies normal, in-game video settings that trade looks for FPS. Nothing here affects gameplay or other players. */
 public final class FpsBoost {
@@ -14,7 +14,7 @@ public final class FpsBoost {
         GameOptions o = mc.options;
         o.getGraphicsMode().setValue(GraphicsMode.FAST);
         o.getCloudRenderMode().setValue(CloudRenderMode.OFF);
-        o.getParticles().setValue(ParticlesMode.MINIMAL);
+        setLastEnum(o.getParticles()); // last value = minimal particles
         o.getEntityDistanceScaling().setValue(0.75);
         o.getBiomeBlendRadius().setValue(0);
         o.getEntityShadows().setValue(false);
@@ -27,5 +27,12 @@ public final class FpsBoost {
         if (mc.worldRenderer != null) {
             mc.worldRenderer.reload();
         }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void setLastEnum(SimpleOption opt) {
+        Enum current = (Enum) opt.getValue();
+        Object[] values = current.getDeclaringClass().getEnumConstants();
+        opt.setValue(values[values.length - 1]);
     }
 }
